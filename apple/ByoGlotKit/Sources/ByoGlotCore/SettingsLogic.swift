@@ -188,7 +188,7 @@ public enum SettingsLogic: Sendable {
             )
         }
         if let favorite = models.first(where: { $0.providerID == Contracts.favoriteModel.providerID && $0.id == Contracts.favoriteModel.id }) {
-            return pair(favorite, variant: favorite.variants.contains("none") ? "none" : nil)
+            return pair(favorite, variant: favorite.variants.contains("none") ? "none" : favorite.variants.first)
         }
         guard let model = defaultModel else { return (nil, nil) }
         return pair(model, variant: model.variants.contains("none") ? "none" : model.variants.first)

@@ -260,7 +260,7 @@ describe("background handlers", () => {
         variant: "none",
         connectionId: expect.any(String),
       });
-      expect(g.selectionModel).toEqual({ ...g.pageModel, variant: "high" });
+      expect(g.selectionModel).toEqual(g.pageModel);
     });
 
     it("pair does not overwrite a pageModel set while models were loading", async () => {
@@ -795,7 +795,7 @@ describe("background handlers", () => {
       expect(variants).toEqual(["medium", "none", "none"]);
     });
 
-    it("pinned requests default to high and skip an unsupported stored effort", async () => {
+    it("pinned requests default to none and skip an unsupported stored effort", async () => {
       const { handlers, translateSelection } = setup();
       await globalsItem.setValue({ ...DEFAULT_GLOBALS, selectionModel, pinnedEffort: "xhigh" });
       const res = await handlers.translateSelection(
@@ -803,8 +803,8 @@ describe("background handlers", () => {
         { tab: { id: 5, url: "https://example.com/" } },
       );
       const call = translateSelection.mock.calls[0] as unknown as [{ model: ModelRef }];
-      expect(call[0].model.variant).toBe("high");
-      expect("model" in res && res.model?.variant).toBe("high");
+      expect(call[0].model.variant).toBe("none");
+      expect("model" in res && res.model?.variant).toBe("none");
     });
 
     it("passes the language prompt of the effective target language to the service", async () => {

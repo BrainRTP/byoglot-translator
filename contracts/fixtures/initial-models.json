@@ -1,0 +1,134 @@
+{
+  "contract": "initial-models",
+  "version": 1,
+  "cases": [
+    {
+      "name": "prefers none even when it is not first",
+      "input": {
+        "models": [
+          {
+            "providerID": "openrouter",
+            "id": "model-with-none",
+            "name": "model-with-none",
+            "variants": [
+              "low",
+              "none",
+              "high"
+            ],
+            "contextLimit": 1000,
+            "outputLimit": 100
+          }
+        ],
+        "defaultModel": {
+          "providerID": "openrouter",
+          "id": "model-with-none",
+          "name": "model-with-none",
+          "variants": [
+            "low",
+            "none",
+            "high"
+          ],
+          "contextLimit": 1000,
+          "outputLimit": 100
+        },
+        "connectionId": "c1"
+      },
+      "expected": {
+        "pageModel": {
+          "providerID": "openrouter",
+          "id": "model-with-none",
+          "variant": "none",
+          "connectionId": "c1"
+        },
+        "selectionModel": {
+          "providerID": "openrouter",
+          "id": "model-with-none",
+          "variant": "none",
+          "connectionId": "c1"
+        }
+      }
+    },
+    {
+      "name": "favorite falls back to its lowest listed variant",
+      "input": {
+        "models": [
+          {
+            "providerID": "deepseek",
+            "id": "deepseek-flash",
+            "name": "deepseek-flash",
+            "variants": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "contextLimit": 1000,
+            "outputLimit": 100
+          }
+        ],
+        "defaultModel": {
+          "providerID": "deepseek",
+          "id": "deepseek-flash",
+          "name": "deepseek-flash",
+          "variants": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "contextLimit": 1000,
+          "outputLimit": 100
+        },
+        "connectionId": "c1"
+      },
+      "expected": {
+        "pageModel": {
+          "providerID": "deepseek",
+          "id": "deepseek-flash",
+          "variant": "low",
+          "connectionId": "c1"
+        },
+        "selectionModel": {
+          "providerID": "deepseek",
+          "id": "deepseek-flash",
+          "variant": "low",
+          "connectionId": "c1"
+        }
+      }
+    },
+    {
+      "name": "omits effort for a model without variants",
+      "input": {
+        "models": [
+          {
+            "providerID": "custom",
+            "id": "model-without-variants",
+            "name": "model-without-variants",
+            "variants": [],
+            "contextLimit": 1000,
+            "outputLimit": 100
+          }
+        ],
+        "defaultModel": {
+          "providerID": "custom",
+          "id": "model-without-variants",
+          "name": "model-without-variants",
+          "variants": [],
+          "contextLimit": 1000,
+          "outputLimit": 100
+        },
+        "connectionId": "c1"
+      },
+      "expected": {
+        "pageModel": {
+          "providerID": "custom",
+          "id": "model-without-variants",
+          "connectionId": "c1"
+        },
+        "selectionModel": {
+          "providerID": "custom",
+          "id": "model-without-variants",
+          "connectionId": "c1"
+        }
+      }
+    }
+  ]
+}

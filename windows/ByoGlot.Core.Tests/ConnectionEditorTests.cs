@@ -33,11 +33,36 @@ public class ConnectionEditorTests
         Assert.Equal(connection.Id, state.ActiveConnectionId);
         Assert.Equal(connection, Assert.Single(state.Connections));
         Assert.Equal("test-key", await secrets.GetAsync(connection.Id, "https://api.deepseek.com"));
-        Assert.Equal("high", connection.SelectionModel?.Variant);
+        Assert.Equal("none", connection.SelectionModel?.Variant);
         Assert.Equal("https://api.deepseek.com/models", Assert.Single(transport.Calls).Request.Url);
         Assert.Contains("https://api.deepseek.com", state.ConsentedOrigins);
         Assert.True(await editor.KeyStateAsync(connection.Id));
         Assert.Single(await editor.ModelsAsync(connection.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task SavingAnExistingConnectionKeepsModelsAfterRenameAndKeyChange()
+    {
+        var initial = TranslationRunnerTests.Configured();
+        var previous = Assert.Single(initial.Connections);
+        var repository = new InMemorySettingsRepository(initial);
+        var secrets = new InMemorySecretStore();
+        await secrets.SetAsync("old-key", previous.Id, "https://api.deepseek.com");
+        var transport = new RecordingTransport(RecordingTransport.JsonResponse(Models));
+        var editor = new ConnectionEditor(repository, secrets, transport);
+        var draft = Draft(key: "", id: previous.Id) with { Name = "Renamed provider" };
+
+        var renamed = await editor.SaveAsync(draft, true, CancellationToken.None);
+        Assert.Equal("Renamed provider", renamed.Name);
+        Assert.Equal(previous.PageModel, renamed.PageModel);
+        Assert.Equal(previous.SelectionModel, renamed.SelectionModel);
+        Assert.Equal("high", renamed.SelectionModel?.Variant);
+
+        var rekeyed = await editor.SaveAsync(draft with { ApiKey = "new-key" }, true, CancellationToken.None);
+        Assert.Equal(previous.PageModel, rekeyed.PageModel);
+        Assert.Equal(previous.SelectionModel, rekeyed.SelectionModel);
+        Assert.Equal("new-key", await secrets.GetAsync(previous.Id, "https://api.deepseek.com"));
+        Assert.Equal(rekeyed, Assert.Single((await repository.ReadAsync()).Connections));
     }
 
     [Theory]

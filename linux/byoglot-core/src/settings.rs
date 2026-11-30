@@ -95,13 +95,7 @@ pub fn pick_initial_models(
             .variants
             .iter()
             .find(|v| v.as_str() == "none")
-            .or_else(|| {
-                if m.provider_id == favorite.provider_id && m.id == favorite.id {
-                    None
-                } else {
-                    m.variants.first()
-                }
-            })
+            .or_else(|| m.variants.first())
             .cloned(),
         connection_id: Some(connection_id.into()),
     });

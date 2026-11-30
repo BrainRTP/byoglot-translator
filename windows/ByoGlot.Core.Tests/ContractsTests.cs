@@ -4,6 +4,19 @@ namespace ByoGlot.Core.Tests;
 
 public class ContractsTests
 {
+    public sealed record InitialModelsInput(IReadOnlyList<ModelInfo> Models, ModelInfo? DefaultModel, string ConnectionId);
+    public sealed record InitialModelsExpected(ModelRef? PageModel, ModelRef? SelectionModel);
+    public static IEnumerable<object[]> InitialModelCases => TestJson.Cases("initial-models");
+
+    [Theory, MemberData(nameof(InitialModelCases))]
+    public void InitialModelsMatchTheContract(string name, string inputJson, string expectedJson)
+    {
+        _ = name;
+        var input = TestJson.Read<InitialModelsInput>(inputJson);
+        var expected = TestJson.Read<InitialModelsExpected>(expectedJson);
+        Assert.Equal((expected.PageModel, expected.SelectionModel), SettingsLogic.PickInitialModels(input.Models, input.DefaultModel, input.ConnectionId));
+    }
+
     [Fact]
     public void LanguagesEqualContract()
     {

@@ -3,6 +3,24 @@ import Testing
 @testable import ByoGlotCore
 
 struct ContractsTests {
+    struct InitialModelsInput: Decodable, Sendable {
+        let models: [ModelInfo]
+        let defaultModel: ModelInfo?
+        let connectionId: String
+    }
+    struct InitialModelsExpected: Decodable, Sendable {
+        let pageModel: ModelRef?
+        let selectionModel: ModelRef?
+    }
+
+    @Test(arguments: try ContractsFolder.fixture("initial-models", input: InitialModelsInput.self, expected: InitialModelsExpected.self))
+    func initialModelsMatchTheContract(_ c: ContractCase<InitialModelsInput, InitialModelsExpected>) {
+        let i = c.input
+        let pair = SettingsLogic.pickInitialModels(models: i.models, defaultModel: i.defaultModel, connectionId: i.connectionId)
+        #expect(pair.page == c.expected.pageModel, "\(c.name)")
+        #expect(pair.selection == c.expected.selectionModel, "\(c.name)")
+    }
+
     struct LanguagesFile: Decodable {
         let auto: String
         let codes: [String]

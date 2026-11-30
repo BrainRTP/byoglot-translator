@@ -101,7 +101,7 @@ struct ExportTests {
         let other = ModelInfo(providerID: "custom", id: "other", name: "Other", variants: ["low"], contextLimit: 0, outputLimit: 0)
         let pair = SettingsLogic.pickInitialModels(models: [other, favorite], defaultModel: other, connectionId: "c1")
         #expect(pair.page == ModelRef(providerID: "deepseek", id: "deepseek-flash", variant: "none", connectionId: "c1"))
-        #expect(pair.selection == ModelRef(providerID: "deepseek", id: "deepseek-flash", variant: "high", connectionId: "c1"))
+        #expect(pair.selection == ModelRef(providerID: "deepseek", id: "deepseek-flash", variant: "none", connectionId: "c1"))
     }
 
     @Test func pickInitialModelsFallsBackToTheDefault() {

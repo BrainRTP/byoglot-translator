@@ -33,5 +33,5 @@
     "providerID": "deepseek",
     "id": "deepseek-flash"
   },
-  "selectionDefaultEffort": "high"
+  "selectionDefaultEffort": "none"
 }

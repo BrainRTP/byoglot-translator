@@ -49,7 +49,7 @@
       }
     },
     {
-      "name": "favorite falls back to its lowest listed variant",
+      "name": "favorite falls back to its first listed variant",
       "input": {
         "models": [
           {

@@ -129,7 +129,7 @@ fn initial_models_prefer_favorite_and_fall_back_to_default() {
     let (page, selection) =
         pick_initial_models(&[other.clone(), favorite.clone()], Some(&other), "c1");
     assert_eq!(page.unwrap().variant.as_deref(), Some("none"));
-    assert_eq!(selection.unwrap(), model());
+    assert_eq!(selection.unwrap().variant.as_deref(), Some("none"));
     let (page, selection) = pick_initial_models(std::slice::from_ref(&other), Some(&other), "c2");
     assert_eq!(page, selection);
     assert_eq!(page.unwrap().variant.as_deref(), Some("low"));

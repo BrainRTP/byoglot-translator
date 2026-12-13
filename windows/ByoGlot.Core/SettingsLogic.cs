@@ -45,7 +45,7 @@ public static class SettingsLogic
         var favorite = models.FirstOrDefault(m => m.ProviderID == Contracts.FavoriteModel.ProviderID && m.Id == Contracts.FavoriteModel.Id);
         var chosen = favorite ?? defaultModel;
         if (chosen is null) return (null, null);
-        var variant = chosen.Variants.Contains("none") ? "none" : favorite is null ? chosen.Variants.FirstOrDefault() : null;
+        var variant = chosen.Variants.Contains("none") ? "none" : chosen.Variants.FirstOrDefault();
         return (new(chosen.ProviderID, chosen.Id, variant, connectionId),
             new(chosen.ProviderID, chosen.Id, chosen.Variants.Contains(Contracts.SelectionDefaultEffort) ? Contracts.SelectionDefaultEffort : variant, connectionId));
     }

@@ -5,6 +5,32 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap};
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct InitialModelsInput {
+    models: Vec<ModelInfo>,
+    default_model: Option<ModelInfo>,
+    connection_id: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct InitialModelsExpected {
+    page_model: Option<ModelRef>,
+    selection_model: Option<ModelRef>,
+}
+#[test]
+fn initial_model_cases() {
+    for case in fixture::<InitialModelsInput, InitialModelsExpected>("initial-models") {
+        let i = case.input;
+        assert_eq!(
+            pick_initial_models(&i.models, i.default_model.as_ref(), &i.connection_id),
+            (case.expected.page_model, case.expected.selection_model),
+            "{}",
+            case.name
+        );
+    }
+}
+
 #[test]
 fn compiled_contract_data_matches_repository() {
     let languages = data("languages");

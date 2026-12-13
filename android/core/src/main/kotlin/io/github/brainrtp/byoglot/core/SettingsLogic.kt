@@ -100,7 +100,7 @@ object SettingsLogic {
         val model = favorite ?: defaultModel ?: return null to null
         val pageVariant =
             if ("none" in model.variants) "none"
-            else if (favorite != null) null else model.variants.firstOrNull()
+            else model.variants.firstOrNull()
         val selectionVariant =
             if (Contracts.selectionDefaultEffort in model.variants) Contracts.selectionDefaultEffort
             else pageVariant

@@ -42,11 +42,14 @@ public sealed class ConnectionEditor(ISettingsRepository settings, ISecretStore 
             try { key = await secrets.GetAsync(id, origin); }
             catch (OriginMismatchException) { throw new RunnerException(new RunnerError.KeyMissing()); }
         }
-        var connection = new Connection(id, draft.Preset, JsText.Trim(draft.Name), Origins.NormalizeBaseUrl(draft.BaseUrl)!);
+        var connection = new Connection(id, draft.Preset, JsText.Trim(draft.Name), Origins.NormalizeBaseUrl(draft.BaseUrl)!, old?.PageModel, old?.SelectionModel);
         var client = new ProviderClient(connection, key, transport);
         var (models, defaultModel) = await ModelsWithDefaultAsync(client, ct);
-        var initial = SettingsLogic.PickInitialModels(models, defaultModel, id);
-        connection = connection with { PageModel = initial.Page, SelectionModel = initial.Selection };
+        if (old is null || changedOrigin)
+        {
+            var initial = SettingsLogic.PickInitialModels(models, defaultModel, id);
+            connection = connection with { PageModel = initial.Page, SelectionModel = initial.Selection };
+        }
         ct.ThrowIfCancellationRequested();
         var oldOrigin = old is null ? null : Origins.OriginOf(old.BaseUrl);
         string? oldKey = null;

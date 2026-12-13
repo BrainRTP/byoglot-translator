@@ -7,7 +7,7 @@ public enum ClipboardRead: Equatable, Sendable {
 }
 
 public enum ClipboardText {
-    private static let concealedTypes: Set<String> = [
+    static let concealedTypes: Set<String> = [
         "org.nspasteboard.ConcealedType",
         "org.nspasteboard.TransientType",
         "com.agilebits.onepassword",

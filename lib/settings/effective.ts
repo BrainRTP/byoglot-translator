@@ -1,7 +1,7 @@
 import type { ModelInfo, ModelRef } from "../opencode/types";
 import type { EffectiveSettings, GlobalSettings, Template, TemplateSettings } from "./types";
 
-export const SELECTION_DEFAULT_EFFORT = "high";
+export const SELECTION_DEFAULT_EFFORT = "none";
 
 export const FAVORITE = { providerID: "deepseek", id: "deepseek-flash" };
 
@@ -107,7 +107,7 @@ export function pinnedModel(
       ? pinnedEffort
       : info.variants.includes(SELECTION_DEFAULT_EFFORT)
         ? SELECTION_DEFAULT_EFFORT
-        : undefined;
+        : info.variants[0];
   return pick === undefined ? rest : { ...rest, variant: pick };
 }
 
@@ -125,7 +125,8 @@ export function pickInitialModels(
     ),
   });
   const favorite = models.find((m) => m.providerID === FAVORITE.providerID && m.id === FAVORITE.id);
-  if (favorite) return pair(favorite, favorite.variants.includes("none") ? "none" : undefined);
+  if (favorite)
+    return pair(favorite, favorite.variants.includes("none") ? "none" : favorite.variants[0]);
   if (!def) return { pageModel: null, selectionModel: null };
   return pair(def, def.variants.includes("none") ? "none" : def.variants[0]);
 }

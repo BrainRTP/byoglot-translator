@@ -1,14 +1,14 @@
 name: Windows Release
 
 on:
-  push:
-    tags: ["windows-v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   package:
+    if: github.ref_type == 'tag'
     runs-on: windows-latest
     permissions:
       contents: write

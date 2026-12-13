@@ -156,7 +156,7 @@ pnpm build && pnpm e2e:live   # живой тест с реальным opencode
 
 Линт Firefox-сборки: `npx web-ext lint --source-dir dist/firefox-mv3`.
 
-CI на каждый push и pull request запускает `check`, `test`, обе сборки, линт Firefox и e2e с поддельным opencode. Тег вида `v0.2.6` (он должен совпадать с версией в `package.json`) собирает архивы и прикладывает их к релизу на GitHub.
+Перед слиянием локально запустите `pnpm check`, `pnpm test`, обе сборки, линт Firefox и `pnpm e2e`. Все проверки и релизы в GitHub Actions запускаются вручную. Для публикации расширения выполните `gh workflow run release.yml --ref v<версия>` с существующим тегом, соответствующим версии в `package.json`.
 
 ## Известные ограничения
 

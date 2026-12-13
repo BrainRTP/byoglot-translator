@@ -8,7 +8,7 @@ The rest of this file covers language profiles, the translation rules for one la
 
 ## Monorepo
 
-Each native platform has its own folder: `apple/`, `android/`, `windows/` or `linux/`. Each platform has its own workflow file `.github/workflows/<platform>.yml` with a `paths:` filter. A contract change updates TypeScript, regenerated [contract files](contracts/README.md) and all existing implementations in the same pull request.
+Each native platform has its own folder: `apple/`, `android/`, `windows/` or `linux/`. Run the checks for each affected platform locally and include the results in your pull request. The workflows in `.github/workflows/` are manual. A contract change updates TypeScript, regenerated [contract files](contracts/README.md) and all existing implementations in the same pull request.
 
 ## Language profiles
 

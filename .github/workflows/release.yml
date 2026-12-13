@@ -1,15 +1,15 @@
 name: Release
 
-# A tag like v0.4.0 releases the browser extension. Native apps use their own prefixes (apple-v*, android-v*, windows-v*, linux-v*) and their own workflows.
+# Run manually on the existing v<version> tag for the browser extension.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   release:
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,6 +26,6 @@ jobs:
       - run: pnpm zip
       - run: pnpm zip:firefox
       - name: Create the release
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

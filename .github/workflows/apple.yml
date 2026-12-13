@@ -1,11 +1,7 @@
 name: Apple
 
 on:
-  pull_request:
-    paths: ["apple/**", "contracts/**", "lib/translate/profiles/**", ".github/workflows/apple.yml"]
-  push:
-    branches: [main]
-    paths: ["apple/**", "contracts/**", "lib/translate/profiles/**", ".github/workflows/apple.yml"]
+  workflow_dispatch:
 
 permissions:
   contents: read

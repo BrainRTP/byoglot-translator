@@ -4,5 +4,6 @@ Closes #
 
 -
 
-<!-- Delete this line if CI covers everything. Otherwise say what you checked by hand: Firefox, a real opencode, another target language. -->
-Checked by hand:
+## Local checks
+
+<!-- List the commands you ran, their results and any checks you skipped. -->

@@ -241,27 +241,28 @@ describe("pickInitialModels", () => {
     };
     expect(pickInitialModels(models, models[0] ?? null, "c1")).toEqual({
       pageModel: ref,
-      selectionModel: { ...ref, variant: "high" },
+      selectionModel: ref,
     });
   });
 
-  it("picks high for selection when available and none for the page", () => {
+  it("picks none for selection and page when available", () => {
     const def = model("a", "x", ["none", "low", "high"]);
     const r = pickInitialModels([def], def, "c1");
     expect(r.pageModel?.variant).toBe("none");
-    expect(r.selectionModel?.variant).toBe("high");
+    expect(r.selectionModel?.variant).toBe("none");
   });
 
-  it("keeps the old selection choice when high is missing", () => {
+  it("prefers none for selection even when it is not first", () => {
     const def = model("a", "x", ["low", "none"]);
     expect(pickInitialModels([def], def, "c1").selectionModel?.variant).toBe("none");
   });
 
-  it("omits the variant for deepseek-flash when it has no none variant", () => {
+  it("uses the first variant for deepseek-flash when it has no none variant", () => {
     const models = [model("deepseek", "deepseek-flash", ["high"])];
     expect(pickInitialModels(models, null, "c1").pageModel).toEqual({
       providerID: "deepseek",
       id: "deepseek-flash",
+      variant: "high",
       connectionId: "c1",
     });
   });
@@ -307,21 +308,26 @@ describe("pinnedModel", () => {
     expect(pinnedModel(base, info(["low", "medium", "high"]), "medium").variant).toBe("medium");
   });
 
-  it("falls back to high when the stored effort is unsupported", () => {
-    expect(pinnedModel(base, info(["low", "high"]), "xhigh").variant).toBe("high");
+  it("falls back to none when the stored effort is unsupported", () => {
+    expect(pinnedModel(base, info(["low", "none", "high"]), "xhigh").variant).toBe("none");
   });
 
-  it("drops the variant when the model has no high", () => {
-    const r = pinnedModel(base, info(["low", "medium"]), "max");
+  it("falls back to the first variant when none is missing", () => {
+    expect(pinnedModel(base, info(["low", "medium"]), "max").variant).toBe("low");
+  });
+
+  it("drops the variant when the model has no variants", () => {
+    const r = pinnedModel(base, info([]), "max");
     expect(r).toEqual({ providerID: "p", id: "m", connectionId: "c1" });
   });
 
-  it("uses high when nothing is stored", () => {
-    expect(pinnedModel(base, info(["low", "high"]), null).variant).toBe("high");
+  it("uses none or the first variant when nothing is stored", () => {
+    expect(pinnedModel(base, info(["low", "none", "high"]), null).variant).toBe("none");
+    expect(pinnedModel(base, info(["low", "high"]), null).variant).toBe("low");
   });
 
-  it("keeps pinnedEffort ?? high without model info", () => {
+  it("keeps pinnedEffort or none without model info", () => {
     expect(pinnedModel(base, undefined, "medium").variant).toBe("medium");
-    expect(pinnedModel(base, undefined, null).variant).toBe("high");
+    expect(pinnedModel(base, undefined, null).variant).toBe("none");
   });
 });

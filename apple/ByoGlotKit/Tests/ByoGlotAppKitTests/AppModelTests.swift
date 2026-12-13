@@ -393,7 +393,7 @@ func foregroundDoesNotRepeatStoppedOrFailedRequests(_ error: RunnerError) async 
         await model.setDefaultModel(connectionId: "c1", model: info)
         let connection = try #require(try await f.settings.read().connections.first)
         #expect(connection.pageModel == ModelRef(providerID: "custom", id: "chosen", variant: "none", connectionId: "c1"))
-        #expect(connection.selectionModel?.variant == (variants.contains("high") ? "high" : "none"))
+        #expect(connection.selectionModel?.variant == "none")
     }
 }
 

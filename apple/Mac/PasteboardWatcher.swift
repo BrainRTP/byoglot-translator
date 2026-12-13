@@ -23,7 +23,7 @@ final class PasteboardWatcher {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 let modifiers = NSEvent.modifierFlags
-                if self.detector.observe(changeCount: NSPasteboard.general.changeCount, commandPressed: modifiers.contains(.command), otherModifiersPressed: !modifiers.intersection([.shift, .option, .control]).isEmpty, at: .now) { self.onDoubleCopy() }
+                if self.detector.observe(changeCount: NSPasteboard.general.changeCount, types: NSPasteboard.general.types?.map(\.rawValue) ?? [], commandPressed: modifiers.contains(.command), otherModifiersPressed: !modifiers.intersection([.shift, .option, .control]).isEmpty, at: .now) { self.onDoubleCopy() }
             }
         }
         timer.tolerance = 0.005
@@ -44,6 +44,6 @@ final class PasteboardWatcher {
     func ignoreCurrentChange() {
         detector = DoubleCopyDetector()
         let modifiers = NSEvent.modifierFlags
-        _ = detector.observe(changeCount: NSPasteboard.general.changeCount, commandPressed: modifiers.contains(.command), otherModifiersPressed: !modifiers.intersection([.shift, .option, .control]).isEmpty, at: .now)
+        _ = detector.observe(changeCount: NSPasteboard.general.changeCount, types: NSPasteboard.general.types?.map(\.rawValue) ?? [], commandPressed: modifiers.contains(.command), otherModifiersPressed: !modifiers.intersection([.shift, .option, .control]).isEmpty, at: .now)
     }
 }

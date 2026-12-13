@@ -63,7 +63,7 @@ class ExportTest {
         val fallback = ModelInfo("custom", "other", "Other", listOf("low"), 0.0, 0.0)
         val (page, selection) = SettingsLogic.pickInitialModels(listOf(fallback, favorite), fallback, "c1")
         assertEquals(ModelRef("deepseek", "deepseek-flash", "none", "c1"), page)
-        assertEquals(ModelRef("deepseek", "deepseek-flash", "high", "c1"), selection)
+        assertEquals(ModelRef("deepseek", "deepseek-flash", "none", "c1"), selection)
     }
     @Test fun `initial model selection falls back to the default`() {
         val fallback = ModelInfo("custom", "other", "Other", listOf("low"), 0.0, 0.0)

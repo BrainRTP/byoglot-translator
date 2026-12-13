@@ -19,7 +19,7 @@ test("pinned and one-shot effort are separate and survive a reload", async ({ pa
   const page = await openModels(paired);
   const pinned = page.getByRole("group", { name: /Effort: Pinned/ });
   const oneShot = page.getByRole("group", { name: /Effort: One-shot/ });
-  await expect(pinned.getByRole("button", { name: "high" })).toHaveAttribute(
+  await expect(pinned.getByRole("button", { name: "none", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );

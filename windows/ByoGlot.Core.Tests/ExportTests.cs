@@ -77,10 +77,10 @@ public class ExportTests
         var other = new ModelInfo("custom", "other", "Other", ["low", "high"], 0, 0);
         var chosen = SettingsLogic.PickInitialModels([other, favorite], other, "c");
         Assert.Equal(new("deepseek", "deepseek-flash", "none", "c"), chosen.Page);
-        Assert.Equal(new("deepseek", "deepseek-flash", "high", "c"), chosen.Selection);
+        Assert.Equal(new("deepseek", "deepseek-flash", "none", "c"), chosen.Selection);
         chosen = SettingsLogic.PickInitialModels([other], other, "c");
         Assert.Equal("low", chosen.Page?.Variant);
-        Assert.Equal("high", chosen.Selection?.Variant);
+        Assert.Equal("low", chosen.Selection?.Variant);
         Assert.Equal((null, null), SettingsLogic.PickInitialModels([], null, "c"));
     }
 

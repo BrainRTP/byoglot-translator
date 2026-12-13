@@ -206,7 +206,7 @@ function setText(ctx: Ctx, node: Text, value: string) {
   if (old !== value) {
     node.nodeValue = value;
     ctx.undos.push(() => {
-      node.nodeValue = old;
+      if (node.nodeValue === value) node.nodeValue = old;
       ctx.state.written.delete(node);
     });
   }
@@ -217,7 +217,7 @@ function createText(ctx: Ctx, value: string): Text {
   const node = ctx.doc.createTextNode(value);
   ctx.state.written.set(node, value);
   ctx.undos.push(() => {
-    node.remove();
+    if (node.nodeValue === value) node.remove();
     ctx.state.written.delete(node);
   });
   return node;

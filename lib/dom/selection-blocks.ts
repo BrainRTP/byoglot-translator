@@ -1,5 +1,5 @@
 import { BLOCK_SELECTOR, MARK_ATTR } from "./constants";
-import { type Block, hasLetters, insideSkipped } from "./extract";
+import { type Block, insideSkipped } from "./extract";
 import { encodeNodes } from "./placeholders";
 
 const TEXT_NODE = 3;
@@ -52,7 +52,7 @@ export function selectionBlocks(range: Range, nextId: () => string): Block[] {
     const { source, slots, textNodes } = encodeNodes(Array.from(element.childNodes), (t) =>
       kept.has(t),
     );
-    if (textNodes.length === 0 || !hasLetters(source)) continue;
+    if (textNodes.length === 0) continue;
     blocks.push({ id: nextId(), element, source, slots, textNodes });
   }
   return blocks;

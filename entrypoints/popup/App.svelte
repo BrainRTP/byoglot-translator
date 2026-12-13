@@ -3,6 +3,7 @@
   import { browser } from "wxt/browser";
   import { resolveLang } from "../../lib/i18n";
   import {
+    type PageResult,
     type PageState,
     type Status,
     sendMessage,
@@ -19,7 +20,6 @@
   import {
     askPage,
     MAX_POLL_FAILURES,
-    type PageResult,
     type PageTrack,
     pollIntervalMs,
     trackPage,
@@ -237,9 +237,19 @@
       settings: { ...view.settings, ...patch },
       ...(patch.pageModel !== undefined && { pageModel: { model: patch.pageModel, missing: false } }),
     };
-    void run(() => {
+    void run(async () => {
       const base = (server as TabView).settings;
-      return sendMessage("setTabSettings", { tabId, settings: { ...base, ...patch } });
+      const retranslate =
+        patch.targetLang !== undefined &&
+        patch.targetLang !== base.targetLang &&
+        (page.state === "translating" || page.state === "translated");
+      const next = await sendMessage("setTabSettings", {
+        tabId,
+        settings: { ...base, ...patch },
+        retranslate,
+      });
+      if (next.restart) applyPage(next.restart, 1);
+      return next;
     });
   }
 
@@ -253,6 +263,10 @@
       await sendMessage("setGlobals", { ...current, selectionMode });
       return sendMessage("tabView", { tabId, hostname });
     });
+  }
+
+  function revealPrompt(node: HTMLTextAreaElement) {
+    node.scrollIntoView({ block: "nearest" });
   }
 
   function onPromptInput(event: Event) {
@@ -479,7 +493,7 @@
       {#if progress}
         <div class="progress">
           <div class="prow">
-            <span>
+            <span role="status">
               {progress.paused
                 ? tr("popup.paused", { done: page.done, total: page.total })
                 : tr("popup.progress", { done: page.done, total: page.total })}
@@ -547,7 +561,7 @@
             </button>
             {#if promptOpen}
               <div class="prompt">
-                <textarea class="sel area" rows="5" aria-label={tr("popup.prePrompt")} value={promptDraft} oninput={onPromptInput} onblur={flushPrompt}></textarea>
+                <textarea use:revealPrompt class="sel area" rows="5" aria-label={tr("popup.prePrompt")} value={promptDraft} oninput={onPromptInput} onblur={flushPrompt}></textarea>
                 <div class="muted small">{tr("popup.prePromptHint")}</div>
               </div>
             {/if}
@@ -622,11 +636,16 @@
   .pop {
     --side-col: 104px;
     width: 360px;
-    max-width: 100vw;
+    max-width: 100%;
+    max-height: 580px;
+    overflow-y: auto;
     padding: 12px 16px 16px;
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+  .pop > * {
+    flex-shrink: 0;
   }
   .head {
     display: flex;

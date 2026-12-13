@@ -142,7 +142,6 @@
     const lines = [tr("opt.tpl.confirmDelete", { name: nameOf(selected) })];
     if (count > 0) lines.push(tr("opt.tpl.confirmDeleteRules", { count }));
     if (!confirm(lines.join("\n"))) return;
-    selectedId = null;
     await onop({ type: "delete", id: selected.id });
   }
 

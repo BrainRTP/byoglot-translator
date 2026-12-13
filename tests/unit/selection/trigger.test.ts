@@ -490,7 +490,11 @@ describe("selection card", () => {
     expect(translate).not.toHaveBeenCalled();
   });
 
-  it("shows the language pair and the model line from the result", async () => {
+  it.each([
+    ["en", "Auto → Russian"],
+    ["ru", "Авто → Русский"],
+  ] as const)("shows the language pair and model in %s", async (locale, pair) => {
+    setUiLang(locale);
     mount({
       translate: vi.fn().mockResolvedValue({
         text: "готово",
@@ -503,7 +507,7 @@ describe("selection card", () => {
     await selectAndRelease(p, 5, 15);
     icon()?.click();
     await vi.advanceTimersByTimeAsync(0);
-    expect(card()?.querySelector(".lang")?.textContent).toMatch(/^Auto \u2192 Russian$/);
+    expect(card()?.querySelector(".lang")?.textContent).toBe(pair);
     expect(card()?.querySelector(".mono.muted")?.textContent).toBe("deepseek-flash \u00b7 none");
   });
 

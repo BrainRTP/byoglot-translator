@@ -44,7 +44,7 @@ export const STYLES = `
 .card.sheet .btn.sm{min-height:44px}
 .card.sheet .tsel{height:44px}
 .feed{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:-3px;padding:3px}
-.pin[aria-pressed="true"]{color:var(--ac)}
+.btn.pin[aria-pressed="true"]{color:var(--ac)}
 .src{color:var(--mu);font-size:12px;line-height:18px;margin-bottom:6px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .pinned .entry{padding:10px 0;border-bottom:1px solid var(--bd)}
 .pinned .entry:first-child{padding-top:0}

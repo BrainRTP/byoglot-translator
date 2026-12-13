@@ -1,4 +1,4 @@
-import type { PageState } from "../messaging/protocol";
+import type { PageResult, PageState } from "../messaging/protocol";
 
 export const PAGE_TIMEOUT_MS = 1500;
 
@@ -24,8 +24,6 @@ export function withTimeout<T>(promise: Promise<T>, ms: number = PAGE_TIMEOUT_MS
     );
   });
 }
-
-export type PageResult = { available: true; state: PageState } | { available: false };
 
 /** Any failure (no content script in the top frame, timeout) means the page is not available. */
 export async function askPage(

@@ -1,9 +1,10 @@
 import type { ConnectionKind } from "../connections/types";
-import { resolveLang, t } from "../i18n";
+import { t } from "../i18n";
 import type { SelectionErrorKind } from "../messaging/protocol";
 import type { ModelRef } from "../opencode/types";
 import type { Template } from "../settings/types";
 import { describeError } from "../ui/errors";
+import { languageName } from "../ui/languages";
 import type { InsertOutcome } from "./insert";
 import { renderSafeMarkdown } from "./markdown";
 import { attachWindow, type WindowRect, type WindowShell } from "./window";
@@ -130,18 +131,10 @@ function errorView(
   );
 }
 
-function languageName(code: string): string {
-  if (code === "auto") return t("selection.auto");
-  try {
-    return new Intl.DisplayNames([resolveLang()], { type: "language" }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
-
 function languagePair(res: { sourceLang?: string; targetLang?: string }): string {
   if (!res.sourceLang || !res.targetLang) return "";
-  return `${languageName(res.sourceLang)} \u2192 ${languageName(res.targetLang)}`;
+  const name = (code: string) => (code === "auto" ? t("selection.auto") : languageName(code));
+  return `${name(res.sourceLang)} \u2192 ${name(res.targetLang)}`;
 }
 
 function modelLine(model: ModelRef | undefined): string {

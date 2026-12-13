@@ -1653,14 +1653,14 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
-        "url": "https://static.crates.io/crates/oo7/oo7-0.7.1.crate",
-        "sha256": "a9484776a7b58eadca65c2e247499d2fd926a914f65633d68c5d17c157db8479",
-        "dest": "cargo/vendor/oo7-0.7.1"
+        "url": "https://static.crates.io/crates/oo7/oo7-0.7.3.crate",
+        "sha256": "3ec8290d90d67eebc9b4cbd26536f222c52a4ef99c449ee4d462057e70af2fc8",
+        "dest": "cargo/vendor/oo7-0.7.3"
     },
     {
         "type": "inline",
-        "contents": "{\"package\": \"a9484776a7b58eadca65c2e247499d2fd926a914f65633d68c5d17c157db8479\", \"files\": {}}",
-        "dest": "cargo/vendor/oo7-0.7.1",
+        "contents": "{\"package\": \"3ec8290d90d67eebc9b4cbd26536f222c52a4ef99c449ee4d462057e70af2fc8\", \"files\": {}}",
+        "dest": "cargo/vendor/oo7-0.7.3",
         "dest-filename": ".cargo-checksum.json"
     },
     {

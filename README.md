@@ -168,7 +168,7 @@ pnpm build && pnpm e2e:live  # live test with your opencode on Wikipedia
 
 Lint the Firefox build with `npx web-ext lint --source-dir dist/firefox-mv3`.
 
-CI runs `check`, `test`, both builds, the Firefox lint and the mock e2e on every push and pull request. Pushing a tag like `v0.2.6` (it has to match the version in `package.json`) builds the zips and attaches them to a GitHub release.
+Run `pnpm check`, `pnpm test`, both builds, Firefox lint and `pnpm e2e` locally before merging. All CI and release workflows are manual. To publish the extension, run `gh workflow run release.yml --ref v<version>` on an existing tag matching `package.json`.
 
 The stack: WXT, Svelte 5, TypeScript 7 (svelte-check runs on TypeScript 6 through `.pnpmfile.cjs`, because it does not support 7 yet), Zod, idb, Vitest, Playwright, Biome. The translation quality stand that tunes the prompts lives in `tests/quality/`, see [CONTRIBUTING.md](CONTRIBUTING.md#checking-a-profile-with-the-quality-stand).
 

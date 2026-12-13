@@ -1,13 +1,7 @@
 name: Android
 
 on:
-  push:
-    branches: [main]
-    paths:
-      ["android/**", "contracts/**", "lib/translate/profiles/**", ".github/workflows/android.yml"]
-  pull_request:
-    paths:
-      ["android/**", "contracts/**", "lib/translate/profiles/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
 
 permissions:
   contents: read

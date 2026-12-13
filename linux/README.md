@@ -38,7 +38,7 @@ For private text, use `--text -` so the text does not appear in process argument
 
 ## Package artifacts
 
-The Linux packages workflow tests the workspace on Fedora 45, builds the RPM from `build-aux/byoglot.spec` with vendored sources, and builds a single-file Flatpak bundle against GNOME 51. Pull requests, main pushes, manual runs and `linux-v*` tags produce unsigned artifacts. Tags must equal `linux-v` plus the workspace version. The workflow has read-only repository permission and does not publish releases.
+The Linux packages workflow tests the workspace on Fedora 45, builds the RPM from `build-aux/byoglot.spec` with vendored sources, and builds a single-file Flatpak bundle against GNOME 51. Run `linux-release.yml` manually on a branch or a `linux-v*` tag to build unsigned artifacts. Tags must equal `linux-v` plus the workspace version. The workflow has read-only repository permission and does not publish releases.
 
 The RPM spec requires `--define "byoglot_version <version>"`, using the workspace version from `Cargo.toml`; a build without the define fails. It expects a monorepo source archive named `byoglot-<version>.tar.gz`, with `vendor/` and `.cargo/config.toml` from `cargo vendor --locked --manifest-path linux/Cargo.toml vendor`. The workflow creates that archive without changing the repository.
 

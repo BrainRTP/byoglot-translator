@@ -87,9 +87,17 @@ public sealed class ConnectionEditor(ISettingsRepository settings, ISecretStore 
 
     public async Task RemoveAsync(string id)
     {
-        await secrets.DeleteAsync(id);
-        await settings.UpdateAsync(s =>
+        await saveGate.WaitAsync();
+        try { await RemoveCoreAsync(id); }
+        finally { saveGate.Release(); }
+    }
+
+    private async Task RemoveCoreAsync(string id)
+    {
+        AppSettings? previous = null;
+        var updated = await settings.UpdateAsync(s =>
         {
+            previous = s;
             var connections = s.Connections.Where(c => c.Id != id).ToArray();
             return s with
             {
@@ -98,6 +106,23 @@ public sealed class ConnectionEditor(ISettingsRepository settings, ISecretStore 
                 ConsentedOrigins = s.ConsentedOrigins.Where(o => connections.Any(c => Origins.OriginOf(c.BaseUrl) == o)).ToArray()
             };
         });
+        try { await secrets.DeleteAsync(id); }
+        catch
+        {
+            // Restore only the removed connection so unrelated settings edits survive.
+            if (previous?.Connections.FirstOrDefault(c => c.Id == id) is { } removed)
+                await settings.UpdateAsync(s =>
+                {
+                    if (s.Connections.Any(c => c.Id == id)) return s;
+                    return s with
+                    {
+                        Connections = s.Connections.SequenceEqual(updated.Connections) ? previous.Connections : [.. s.Connections, removed],
+                        ActiveConnectionId = s.ActiveConnectionId ?? previous.ActiveConnectionId,
+                        ConsentedOrigins = s.ConsentedOrigins.SequenceEqual(updated.ConsentedOrigins) ? previous.ConsentedOrigins : s.ConsentedOrigins
+                    };
+                });
+            throw;
+        }
     }
 
     public async Task<IReadOnlyList<ModelInfo>> ModelsAsync(string connectionId, CancellationToken ct)

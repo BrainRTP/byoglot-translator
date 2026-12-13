@@ -12,7 +12,7 @@ public static class SettingsLogic
     {
         var connections = into.Connections.ToDictionary(c => c.Id);
         foreach (var c in file.Connections)
-            if (Origins.IsAllowedEndpoint(c.BaseUrl)) connections.TryAdd(c.Id, new(c.Id, c.Preset, c.Name, Origins.NormalizeBaseUrl(c.BaseUrl)!));
+            if (Origins.NormalizeBaseUrl(c.BaseUrl) is { } baseUrl) connections.TryAdd(c.Id, new(c.Id, c.Preset, c.Name, baseUrl));
         ModelRef? Clean(ModelRef? model) => model?.ConnectionId is { } id && connections.ContainsKey(id) ? model : null;
         Template CleanTemplate(Template t) => t with { Builtin = t.Id == Contracts.BuiltinTemplate.Id, Settings = t.Settings with { PageModel = Clean(t.Settings.PageModel), SelectionModel = Clean(t.Settings.SelectionModel) } };
         var templates = into.Templates.ToDictionary(t => t.Id);

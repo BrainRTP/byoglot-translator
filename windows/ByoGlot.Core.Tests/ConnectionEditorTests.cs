@@ -143,6 +143,53 @@ public class ConnectionEditorTests
     }
 
     [Theory]
+    [InlineData("https://api.deepseek.com")]
+    [InlineData("https://other.example")]
+    public async Task FailedRemovalPreservesTheKeyAtItsOriginalOrigin(string origin)
+    {
+        var secrets = new InMemorySecretStore();
+        await secrets.SetAsync("old-key", "c", origin);
+        var editor = new ConnectionEditor(new FailingSettings(TranslationRunnerTests.Configured()), secrets, new RecordingTransport());
+
+        await Assert.ThrowsAsync<IOException>(() => editor.RemoveAsync("c"));
+
+        Assert.Equal("old-key", await secrets.GetAsync("c", origin));
+    }
+
+    [Fact]
+    public async Task FailedSecretDeletionRestoresTheConnectionAndConsent()
+    {
+        var initial = TranslationRunnerTests.Configured();
+        initial = initial with { Connections = [initial.Connections[0], initial.Connections[0] with { Id = "second", BaseUrl = "https://other.example" }] };
+        var repository = new InMemorySettingsRepository(initial);
+        var editor = new ConnectionEditor(repository, new FailingSecrets(), new RecordingTransport());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => editor.RemoveAsync("c"));
+
+        var state = await repository.ReadAsync();
+        Assert.Equal(initial.Connections, state.Connections);
+        Assert.Equal(initial.ActiveConnectionId, state.ActiveConnectionId);
+        Assert.Equal(initial.ConsentedOrigins, state.ConsentedOrigins);
+    }
+
+    [Fact]
+    public async Task RemovalWaitsForAnInFlightSave()
+    {
+        var repository = new InMemorySettingsRepository(TranslationRunnerTests.Configured());
+        var secrets = new InMemorySecretStore();
+        var response = new TaskCompletionSource<HttpResponseData>();
+        var editor = new ConnectionEditor(repository, secrets, new RecordingTransport { Handler = (_, _) => response.Task });
+
+        var save = editor.SaveAsync(Draft(id: "c"), true, CancellationToken.None);
+        var remove = editor.RemoveAsync("c");
+        response.SetResult(RecordingTransport.JsonResponse(Models));
+        await Task.WhenAll(save, remove);
+
+        Assert.Empty((await repository.ReadAsync()).Connections);
+        Assert.False(await secrets.HasAsync("c"));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task OriginConsentLastsUntilItsFinalConnectionIsRemovedOrMoved(bool move)

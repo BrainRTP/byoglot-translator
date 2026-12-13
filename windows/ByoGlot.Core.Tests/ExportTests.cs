@@ -120,14 +120,43 @@ public class ExportTests
     [Theory]
     [InlineData("broken")]
     [InlineData("ftp://models.example.com")]
-    [InlineData("http://models.example.com/v1")]
-    public void MergeDropsInvalidOrInsecureImportedConnectionsAndTheirModels(string url)
+    [InlineData("http://user:password@models.example.com/v1")]
+    public void MergeDropsInvalidImportedConnectionsAndTheirModels(string url)
     {
         var file = ExportFile.Decode(Sample);
         file = file with { Connections = [new("c1", ProviderPreset.Ollama, "Imported", url)] };
         var merged = SettingsLogic.Merge(file, AppSettings.Initial("en"));
         Assert.Empty(merged.Connections);
         Assert.Null(merged.Templates.Single(t => t.Id == "study").Settings.SelectionModel);
+    }
+
+    [Theory]
+    [InlineData("http://models.example.com/v1")]
+    [InlineData("http://127.1:11434/v1")]
+    public async Task ImportPreservesExternalHttpForEditingButNeverSendsToIt(string url)
+    {
+        var repository = new InMemorySettingsRepository(AppSettings.Initial("en"));
+        var secrets = new InMemorySecretStore();
+        var transport = new RecordingTransport();
+        var runner = new TranslationRunner(repository, secrets, transport);
+        var editor = new ConnectionEditor(repository, secrets, transport);
+        var state = new MainState(runner, repository);
+        await state.ImportAsync(Sample.Replace("https://api.deepseek.com", url, StringComparison.Ordinal));
+
+        var imported = await repository.ReadAsync();
+        Assert.Equal(url, Assert.Single(imported.Connections).BaseUrl);
+        Assert.Equal("c1", imported.Templates.Single(t => t.Id == "study").Settings.SelectionModel?.ConnectionId);
+        Assert.Empty(imported.ConsentedOrigins);
+        Assert.False(await secrets.HasAsync("c1"));
+
+        var origin = Origins.OriginOf(url)!;
+        await repository.UpdateAsync(s => s with { ActiveConnectionId = "c1", ConsentedOrigins = [origin] });
+        await secrets.SetAsync("test-key", "c1", origin);
+        var models = await Assert.ThrowsAsync<RunnerException>(() => editor.ModelsAsync("c1", CancellationToken.None));
+        var translation = await Assert.ThrowsAsync<RunnerException>(() => runner.TranslateAsync(new("private text", 5000, TemplateId: "study"), CancellationToken.None));
+        Assert.Equal(ErrorKind.Offline, Assert.IsType<RunnerError.Backend>(models.Error).Error.Kind);
+        Assert.Equal(ErrorKind.Offline, Assert.IsType<RunnerError.Backend>(translation.Error).Error.Kind);
+        Assert.Empty(transport.Calls);
     }
 
     [Theory]

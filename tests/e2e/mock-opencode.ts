@@ -19,6 +19,7 @@ export type MockOpencode = {
   pairCode: string;
   token: string;
   pairDelayMs: number;
+  generateGate?: Promise<void>;
   stop(): Promise<void>;
   requests: RecordedRequest[];
 };
@@ -94,6 +95,7 @@ export async function startMockOpencode(opts: { mode?: MockMode } = {}): Promise
         });
       }
       const { prompt } = JSON.parse(raw) as { prompt: string };
+      await mock.generateGate;
       return json(200, { data: { text: translate(prompt) } });
     }
     return json(404, {});

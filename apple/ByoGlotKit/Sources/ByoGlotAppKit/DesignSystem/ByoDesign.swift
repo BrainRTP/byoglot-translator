@@ -8,6 +8,15 @@ import AppKit
 #endif
 
 public enum ByoColor {
+    #if os(macOS)
+    public static let background = Color(nsColor: .windowBackgroundColor)
+    public static let surface = Color(nsColor: .controlBackgroundColor)
+    public static let border = Color(nsColor: .separatorColor)
+    public static let strongBorder = Color(nsColor: .separatorColor)
+    public static let text = Color.primary
+    public static let muted = Color.secondary
+    public static let accent = Color.accentColor
+    #else
     public static let background = adaptive(0xffffff, 0x16181b)
     public static let surface = adaptive(0xf5f6f7, 0x1d2024)
     public static let border = adaptive(0xd9dce0, 0x33373d, contrastLight: 0x8a929c, contrastDark: 0xa3aab4)
@@ -15,6 +24,7 @@ public enum ByoColor {
     public static let text = adaptive(0x14171a, 0xeceef0)
     public static let muted = adaptive(0x566070, 0xa3aab4)
     public static let accent = adaptive(0x1d5bd1, 0x7aa7ff)
+    #endif
     public static let accentForeground = adaptive(0xffffff, 0x0b1220)
     public static let success = adaptive(0x17703f, 0x4cc38a)
     public static let error = adaptive(0xb3261e, 0xff8f86)
@@ -70,7 +80,11 @@ public enum ByoRadius {
     public static let segment: CGFloat = 4
     public static let control: CGFloat = 6
     public static let group: CGFloat = 8
+    #if os(macOS)
+    public static let panel: CGFloat = 16
+    #else
     public static let panel: CGFloat = 10
+    #endif
     public static let sheet: CGFloat = 16
 }
 

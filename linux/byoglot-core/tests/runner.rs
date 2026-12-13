@@ -185,10 +185,13 @@ async fn builds_language_prompt_and_translates_with_selected_model() {
 }
 
 #[tokio::test]
-async fn insecure_remote_origins_are_refused_even_after_consent() {
-    let mut s = settings();
-    s.connections[0].preset = ProviderPreset::Ollama;
-    s.connections[0].base_url = "http://evil.example/v1".into();
+async fn imported_insecure_remote_origins_are_refused_even_after_consent() {
+    let mut file = export_settings(&settings(), "2026-11-15T00:00:00.000Z");
+    file.connections[0].preset = ProviderPreset::Ollama;
+    file.connections[0].base_url = "http://evil.example/v1".into();
+    file.templates[0].settings.selection_model = Some(model());
+    let mut s = merge_export(file, AppSettings::initial(None));
+    s.active_connection_id = Some("c1".into());
     for consent in [false, true] {
         if consent {
             s.consented_origins.push("http://evil.example".into());

@@ -93,6 +93,8 @@ export type PageState = {
   };
 };
 
+export type PageResult = { available: true; state: PageState } | { available: false };
+
 export interface ProtocolMap {
   status(i?: { fresh?: boolean }): Status;
   lastStatus(): Status | null;
@@ -104,7 +106,13 @@ export interface ProtocolMap {
   removeConnection(id: string): ConnectionView[];
   models(): ModelInfo[];
   tabView(i: { tabId: number; hostname?: string }): TabView;
-  setTabSettings(i: { tabId: number; settings: EffectiveSettings }): TabView;
+  setTabSettings(i: {
+    tabId: number;
+    settings: EffectiveSettings;
+    retranslate?: boolean;
+  }): TabView & {
+    restart?: PageResult;
+  };
   applyTemplate(i: { tabId: number; hostname: string; templateId: string }): TabView;
   globals(): GlobalSettings;
   setGlobals(g: GlobalSettings): void;
@@ -131,7 +139,7 @@ export interface ProtocolMap {
 }
 
 export interface TabProtocolMap {
-  pageCommand(c: "toggle" | "stop" | "restore"): PageState;
+  pageCommand(c: "toggle" | "stop" | "restore" | "retranslate"): PageState;
   pageState(): PageState;
   selectionCommand(): void;
   selectionInsertCommand(): void;

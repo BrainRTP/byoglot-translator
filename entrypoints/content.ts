@@ -13,7 +13,8 @@ export default defineContentScript({
   runAt: "document_idle",
   main() {
     // background resolves tab and hostname from the sender
-    const loadView = shareInFlight(() => sendMessage("tabView", { tabId: -1 }));
+    const fetchView = () => sendMessage("tabView", { tabId: -1 });
+    let loadView = shareInFlight(fetchView);
 
     const isTop = window === window.top;
     const bar = createProgressBar(document);
@@ -60,12 +61,20 @@ export default defineContentScript({
     });
 
     onTabMessage("pageCommand", ({ data }) => {
-      const { state } = translator.state();
+      const current = translator.state();
+      const active = current.state === "translating" || current.state === "translated";
+      // A new document or frame may have appeared since the popup read the page state.
+      if (data === "retranslate" && !active) return isTop ? current : silent();
       if (data === "stop") translator.stop();
       else if (data === "restore") translator.restore();
-      else if (state === "idle" || state === "error") {
+      else if (data === "retranslate" || !active) {
         // two journals must never write the same text nodes
         inserter.restoreAll();
+        if (data === "retranslate") {
+          translator.restore();
+          // A pending view request may still carry the previous language.
+          loadView = shareInFlight(fetchView);
+        }
         void translator.start();
       } else translator.restore();
       return isTop ? translator.state() : silent();

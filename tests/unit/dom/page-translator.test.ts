@@ -165,6 +165,21 @@ const FOUR =
   '<p id="a">Alpha one</p><p id="b">Beta two</p><p id="c">Gamma three</p><p id="d">Delta four</p>';
 
 describe("start", () => {
+  it("finishes a restart even if the previous run is still waiting for visibility", async () => {
+    const t = setup(FOUR);
+    MockIO.auto = false;
+    const first = t.translator.start();
+    await settle();
+    t.translator.restore();
+    MockIO.auto = true;
+    await t.translator.start();
+    await settle();
+    expect(t.translator.state().state).toBe("translated");
+    await vi.advanceTimersByTimeAsync(100);
+    await first;
+    expect(t.translates()).toHaveLength(1);
+  });
+
   it("translates visible blocks first and reports growing progress", async () => {
     const t = setup(FOUR);
     MockIO.visible = (el) => el.id === "c" || el.id === "d";
@@ -497,6 +512,17 @@ describe("mutations", () => {
     expect(t.translates()).toHaveLength(2);
     expect(t.translates()[1]?.segments.map((s) => s.text)).toEqual(["Fresh value"]);
     expect(text("#p")).toBe("[ru] Fresh value");
+  });
+
+  it("keeps a page edit when restarting before the mutation watcher runs", async () => {
+    const t = setup('<p id="p">Hello world</p>');
+    await t.translator.start();
+    await settle();
+    (document.querySelector("#p")?.firstChild as Text).data = "Fresh value";
+    t.translator.restore();
+    await t.translator.start();
+    await settle();
+    expect(texts(t.translates()[1])).toEqual(["Fresh value"]);
   });
 
   it("stops re-translating a block that keeps changing", async () => {

@@ -87,6 +87,8 @@ Pages, selection cards and the translator page share templates and models. The p
 
 Start it with the "Translate page" button in the popup or the page hotkey (Option+A on macOS, Alt+Shift+T elsewhere). The popup shows progress and has a "Stop" button. To close it, click "Show original" in the popup, which restores the page exactly.
 
+Changing “Translate to” in the popup restarts a running or completed page translation in the new language. The choice applies to the current tab. Switching back reuses cached translations.
+
 ### One-shot
 
 Select text. A small icon appears above the end of the selection. Click it, press the selection hotkey (Option+X on macOS, Alt+Shift+S elsewhere) or use the "Translate selection" item in the context menu. A card with the translation opens next to the selection. Nothing is translated until you do one of these.

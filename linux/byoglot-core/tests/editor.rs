@@ -128,6 +128,41 @@ async fn remote_origin_needs_consent_then_is_recorded() {
     assert_eq!(editor.models(&saved.id).await.unwrap().len(), 1);
 }
 #[tokio::test]
+async fn consent_lasts_until_the_last_connection_to_an_origin_is_removed_or_moved() {
+    for move_first in [false, true] {
+        let transport = RecordingTransport::models();
+        let (editor, repository, _) = editor(settings(), transport.clone());
+        let mut shared = draft();
+        shared.base_url = "https://API.deepseek.com:443/v1".into();
+        let shared = editor.save(shared, false).await.unwrap();
+        let mut moved = draft();
+        moved.base_url = "https://other.example/v1".into();
+        if move_first {
+            moved.id = Some("c1".into());
+            editor.save(moved, true).await.unwrap();
+            editor.models(&shared.id).await.unwrap();
+            editor.remove(&shared.id).await.unwrap();
+        } else {
+            editor.remove("c1").await.unwrap();
+            editor.models(&shared.id).await.unwrap();
+            moved.id = Some(shared.id);
+            editor.save(moved, true).await.unwrap();
+        }
+        assert_eq!(
+            repository.read().await.consented_origins,
+            ["https://other.example"]
+        );
+        let requests = transport.requests.lock().unwrap().len();
+        assert_eq!(
+            editor.save(draft(), false).await,
+            Err(RunnerError::ConsentNeeded {
+                origin: "https://api.deepseek.com".into()
+            })
+        );
+        assert_eq!(transport.requests.lock().unwrap().len(), requests);
+    }
+}
+#[tokio::test]
 async fn lan_save_needs_consent_before_checking_models() {
     let transport = RecordingTransport::models();
     let (editor, repository, _) = editor(AppSettings::initial(None), transport.clone());
@@ -147,8 +182,9 @@ async fn lan_save_needs_consent_before_checking_models() {
     assert_eq!(transport.requests.lock().unwrap().len(), 1);
 }
 #[tokio::test]
-async fn imported_connections_stay_listed_when_models_need_consent_or_a_key() {
+async fn imported_connections_stay_listed_when_model_requests_are_blocked() {
     for (base_url, missing) in [
+        ("http://evil.example/v1", RunnerError::InvalidUrl),
         (
             "http://192.168.1.5/v1",
             RunnerError::ConsentNeeded {

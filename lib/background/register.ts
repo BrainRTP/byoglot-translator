@@ -1,7 +1,8 @@
 import { browser } from "wxt/browser";
 import { PAGE_PORT_NAME } from "../messaging/page-port";
-import { onMessage, type ProtocolMap } from "../messaging/protocol";
+import { onMessage, type ProtocolMap, sendTabMessage } from "../messaging/protocol";
 import type { createTranslationService } from "../translate/service";
+import { askPage } from "../ui/page-bridge";
 import { registerCommands } from "./commands";
 import { createHandlers, type HandlerDeps, type Sender } from "./handlers";
 import { registerOnboarding } from "./onboarding";
@@ -61,7 +62,13 @@ export function registerBackground(deps: BackgroundDeps): void {
   handle("removeConnection", (id) => handlers.removeConnection(id));
   handle("models", () => handlers.models());
   handle("tabView", (i, sender) => handlers.tabView(i, sender));
-  handle("setTabSettings", (i) => handlers.setTabSettings(i));
+  handle("setTabSettings", async (i) => {
+    const view = await handlers.setTabSettings(i);
+    if (!i.retranslate) return view;
+    // The popup can close while the settings write is in flight.
+    const restart = await askPage(() => sendTabMessage("pageCommand", "retranslate", i.tabId));
+    return { ...view, restart };
+  });
   handle("applyTemplate", (i) => handlers.applyTemplate(i));
   handle("globals", () => handlers.globals());
   handle("setGlobals", (g) => handlers.setGlobals(g));

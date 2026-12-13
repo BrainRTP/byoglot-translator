@@ -58,6 +58,13 @@ describe("selectionBlocks", () => {
     expect(b.textContent).toBe("three four");
   });
 
+  it("keeps a selection without letters", () => {
+    document.body.innerHTML = "<p>12:30</p>";
+    const range = document.createRange();
+    range.selectNodeContents(document.body);
+    expect(selectionBlocks(range, ids()).map((b) => b.source)).toEqual(["12:30"]);
+  });
+
   it("skips code and own marks", () => {
     document.body.innerHTML = "<p>run <code>npm i</code> now</p><span data-byoglot>x</span>";
     const range = document.createRange();

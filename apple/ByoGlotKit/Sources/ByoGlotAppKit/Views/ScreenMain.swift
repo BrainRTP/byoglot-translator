@@ -12,9 +12,6 @@ public struct ScreenMain: View {
     @State private var text = ""
     @SceneStorage("main.sheet") private var sheet = ""
     @State private var afterSheet: (() -> Void)?
-    #if os(macOS)
-    @State private var settingsHovered = false
-    #endif
     @Environment(\.dynamicTypeSize) private var typeSize
     public init(model: AppModel, openProviders: @escaping () -> Void, openSettings: (() -> Void)? = nil, openTemplates: (() -> Void)? = nil) {
         self.model = model; self.openProviders = openProviders; self.openSettings = openSettings ?? openProviders; self.openTemplates = openTemplates
@@ -31,14 +28,9 @@ public struct ScreenMain: View {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: openSettings) {
                     Label(AppStrings.text("settings.title"), image: "fa-sliders")
-                        .labelStyle(.iconOnly).frame(width: 36, height: 36)
-                        .background(ByoColor.muted.opacity(settingsHovered ? 0.18 : 0.1), in: RoundedRectangle(cornerRadius: ByoRadius.group))
-                        .contentShape(RoundedRectangle(cornerRadius: ByoRadius.group))
-                }.buttonStyle(.plain).foregroundStyle(ByoColor.text)
-                    .modifier(ByoFocusRing())
-                    .onHover { settingsHovered = $0 }.help(AppStrings.text("settings.title"))
+                        .labelStyle(.iconOnly)
+                }.help(AppStrings.text("settings.title"))
             }
-            .sharedBackgroundVisibility(.hidden)
         }
         #else
         .toolbar(.hidden, for: .navigationBar)
@@ -69,8 +61,13 @@ public struct ScreenMain: View {
             }.padding(.horizontal, ByoSpace.screen).padding(.vertical, ByoSpace.tiny)
             #endif
             #if os(macOS)
-            HStack(spacing: ByoSpace.small) { templateButton; changedChip; Spacer(minLength: 0); modelButton }
-                .padding(.horizontal, ByoSpace.screen).padding(.vertical, ByoSpace.inset)
+            HStack(spacing: ByoSpace.small) {
+                templateButton; changedChip; Spacer(minLength: 0); modelButton
+                EffortSegment(model: model, ref: model.model, choose: model.chooseModel).fixedSize()
+            }
+                .menuStyle(.borderlessButton).padding(ByoSpace.inset)
+                .glassEffect(in: .rect(cornerRadius: ByoRadius.panel))
+                .padding(.horizontal, ByoSpace.screen).padding(.vertical, ByoSpace.small)
             #else
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: ByoSpace.small) { templateButton; changedChip; Spacer(minLength: 0); modelButton }
@@ -109,13 +106,12 @@ public struct ScreenMain: View {
     private var modelButton: some View {
         #if os(macOS)
         Menu {
-            EffortSegment(model: model, ref: model.model, choose: model.chooseModel)
-            Divider()
             MacModelMenuItems(model: model, connections: model.settings.connections, selected: model.model) { model.chooseModel($0) }
             Divider()
             Button(AppStrings.text("mac.searchModels")) { sheet = "model" }
-        } label: { Text(model.model.map { "\($0.id) · \(AppStrings.effort($0.variant))" } ?? AppStrings.text("main.chooseModel")).lineLimit(1) }
+        } label: { Text(model.model?.id ?? AppStrings.text("main.chooseModel")).lineLimit(1) }
             .accessibilityLabel(AppStrings.text("model.title"))
+            .help(model.model?.id ?? AppStrings.text("main.chooseModel"))
             .task { for connection in model.settings.connections { await model.warmMissingModels(connectionId: connection.id) } }
         #else
         Button { sheet = "model" } label: {
@@ -153,8 +149,13 @@ public struct LangBar: View {
                 HStack(spacing: 2) { sourceMenu; swapButton; targetMenu }
                 #endif
             }
-        }.padding(2).frame(minHeight: 48)
+        }.padding(2)
+            #if os(macOS)
+            .menuStyle(.borderlessButton).padding(.vertical, ByoSpace.small)
+            #else
+            .frame(minHeight: 48)
             .overlay { RoundedRectangle(cornerRadius: ByoRadius.panel).stroke(ByoColor.border).allowsHitTesting(false) }
+            #endif
             .accessibilityElement(children: .contain)
     }
     private var sourceMenu: some View {
@@ -188,7 +189,7 @@ public struct LangBar: View {
     }
     private func languageLabel(_ label: String) -> some View {
         #if os(macOS)
-        Text(label).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).modifier(ByoTypography(15))
+        Text(label).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).font(.body)
         #else
         HStack(spacing: ByoSpace.tiny) { Text(label).lineLimit(typeSize.isAccessibilitySize ? 2 : 1); Image(systemName: "chevron.down").font(.caption2).accessibilityHidden(true) }
             .modifier(ByoTypography(15)).frame(maxWidth: .infinity, minHeight: 44).padding(.horizontal, ByoSpace.tiny).contentShape(Rectangle())
@@ -291,10 +292,14 @@ public struct TranslatorBlock: View {
                     .textSelection(.enabled)
                     #endif
             }
-        }.background(ByoColor.background, in: RoundedRectangle(cornerRadius: ByoRadius.panel))
+        }
+            #if os(macOS)
+            .background(ByoColor.surface, in: RoundedRectangle(cornerRadius: ByoRadius.panel))
+            #else
+            .background(ByoColor.background, in: RoundedRectangle(cornerRadius: ByoRadius.panel))
+            #endif
             .overlay {
                 #if os(macOS)
-                RoundedRectangle(cornerRadius: ByoRadius.panel).stroke(editing ? ByoColor.accent : ByoColor.border).allowsHitTesting(false)
                 if editing { RoundedRectangle(cornerRadius: ByoRadius.panel).stroke(ByoColor.accent, lineWidth: 2).padding(-2).allowsHitTesting(false) }
                 #else
                 RoundedRectangle(cornerRadius: ByoRadius.panel).stroke(editing ? ByoColor.accent : ByoColor.border, lineWidth: editing ? 2 : 1).allowsHitTesting(false)
@@ -341,9 +346,9 @@ public struct TranslatorBlock: View {
                     #if os(macOS)
                     ByoIconButton(title: "main.copy", image: Image("fa-copy"), action: copy).disabled(model.result.isEmpty)
                     ShareLink(item: model.result) { ByoIconLabel(image: Image("fa-arrow-up-from-bracket")) }
-                        .buttonStyle(.plain).foregroundStyle(ByoColor.text)
+                        .buttonStyle(.glass).foregroundStyle(ByoColor.text)
                         .accessibilityLabel(AppStrings.text("main.share")).help(AppStrings.text("main.share"))
-                        .disabled(model.result.isEmpty).modifier(ByoFocusRing())
+                        .disabled(model.result.isEmpty)
                     ByoIconButton(title: "main.retranslate", image: Image("fa-rotate-right"), action: model.translateAgain).disabled(!model.canTranslate)
                         .keyboardShortcut(.return, modifiers: .command)
                     #else
@@ -357,7 +362,9 @@ public struct TranslatorBlock: View {
                 }
             }.padding(.horizontal, ByoSpace.tiny).padding(.bottom, ByoSpace.tiny)
         }.background(ByoColor.surface, in: RoundedRectangle(cornerRadius: ByoRadius.panel))
+            #if !os(macOS)
             .overlay { RoundedRectangle(cornerRadius: ByoRadius.panel).stroke(ByoColor.border) }
+            #endif
     }
     #if os(macOS)
     private var outputRowSpacing: CGFloat? { ByoSpace.inset }

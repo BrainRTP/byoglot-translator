@@ -29,6 +29,8 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
         panel.disableSnapshotRestoration()
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
         panel.contentView = nil
         panel.delegate = self
         panel.onDismiss = { [weak self] in self?.coordinator?.dismiss() }
@@ -103,7 +105,7 @@ private struct QuickPanelContent: View {
                     Text(templateLabel(coordinator.selectedTemplate)).lineLimit(1).truncationMode(.tail)
                         .modifier(ByoTypography(15, weight: .semibold))
                 }
-                .menuStyle(.button).buttonStyle(.borderless).controlSize(.regular)
+                .menuStyle(.button).buttonStyle(.glass).controlSize(.regular)
                 .help(templateLabel(coordinator.selectedTemplate))
                 .accessibilityLabel(AppStrings.text("main.template"))
                 .disabled(coordinator.source == nil)
@@ -154,7 +156,7 @@ private struct QuickPanelContent: View {
         }
         .padding(ByoSpace.screen)
         .frame(minWidth: 380, maxWidth: 640, minHeight: 300, maxHeight: 640)
-        .background(ByoColor.background).foregroundStyle(ByoColor.text).tint(ByoColor.accent)
+        .background(.regularMaterial).foregroundStyle(ByoColor.text).tint(ByoColor.accent)
         .preferredColorScheme(scheme).environment(\.locale, AppStrings.locale)
     }
 }

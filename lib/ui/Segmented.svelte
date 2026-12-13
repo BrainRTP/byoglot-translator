@@ -40,10 +40,6 @@
     padding: 2px;
     gap: 2px;
   }
-  button:disabled {
-    cursor: default;
-    opacity: 0.6;
-  }
   button {
     font: inherit;
     border: 0;
@@ -51,6 +47,10 @@
     background: none;
     color: var(--tx);
     cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.6;
   }
   button.on {
     background: var(--tx);

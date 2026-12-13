@@ -115,7 +115,7 @@ test("page prompt carries the generic language profile for a target without its 
   await page.goto(`${mock.url}/fixtures/article.html`);
   const popup = await openPopup(paired, page);
   await popup.getByRole("button", { name: "Translate page" }).click();
-  await expect(page.locator("#intro")).toContainText("[ru] ", { timeout: 15_000 });
+  await expect(page.locator("#intro")).toContainText(`[${NO_PROFILE_LANG}] `, { timeout: 15_000 });
 
   const prompts = generatedPrompts(mock);
   expect(prompts.length).toBeGreaterThan(0);

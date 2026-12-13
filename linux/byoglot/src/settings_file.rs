@@ -31,9 +31,10 @@ impl FileSettingsRepository {
             Err(error) => return Err(error),
         };
         let settings = serde_json::from_slice::<AppSettings>(&bytes);
-        if let Ok(settings) = settings
+        if let Ok(mut settings) = settings
             && settings.schema_version == 1
         {
+            settings.retain_connection_consents();
             return Ok(settings);
         }
         Err(io::Error::new(

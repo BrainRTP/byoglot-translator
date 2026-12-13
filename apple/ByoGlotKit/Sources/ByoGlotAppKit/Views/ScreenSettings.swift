@@ -135,6 +135,17 @@ public struct ScreenModelSettings: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     public init(model: AppModel) { self.model = model }
     public var body: some View {
+        #if os(macOS)
+        SettingsPage(title: "settings.models") {
+            configuredPair("models.main", ref: SettingsLogic.defaultModel(settings: model.settings, main: true), slot: "main")
+            configuredPair("models.external", ref: SettingsLogic.defaultModel(settings: model.settings, main: false), slot: "external")
+            configuredPair("models.fallback", ref: model.settings.fallbackModel, slot: "fallback")
+            Section {
+                if model.settings.fallbackModel != nil { ByoButton("models.clearFallback", kind: .text) { Task { await model.updateSettings { $0.fallbackModel = nil } } } }
+                Text(AppStrings.text("models.fallbackHelp")).foregroundStyle(ByoColor.muted)
+            }
+        }
+        #else
         SettingsPage(title: "settings.models") {
             mainPair
             PickerField(label: "models.fallback", value: model.settings.fallbackModel?.id ?? AppStrings.text("main.chooseModel"), mono: model.settings.fallbackModel != nil) { sheet = "fallback" }
@@ -144,7 +155,19 @@ public struct ScreenModelSettings: View {
             .sheet(isPresented: Binding(get: { ["main", "fallback"].contains(sheet) }, set: { if !$0 { sheet = "" } })) {
                 ScreenModelSheet(model: model, selected: selected, choose: { ref in Task { await model.setConfiguredModel(ref, slot: sheet) } }, close: { sheet = "" })
             }
+        #endif
     }
+    #if os(macOS)
+    private func configuredPair(_ title: String, ref: ModelRef?, slot: String) -> some View {
+        let ref = model.clampedModel(ref)
+        return Section(AppStrings.text(title)) {
+            MacModelPicker(model: model, selected: ref) { value in
+                if let value = model.clampedModel(value) { Task { await model.setConfiguredModel(value, slot: slot) } }
+            }
+            EffortSegment(model: model, ref: ref) { value in Task { await model.setConfiguredModel(value, slot: slot) } }
+        }
+    }
+    #endif
     private var selected: ModelRef? {
         sheet == "fallback" ? model.settings.fallbackModel : SettingsLogic.defaultModel(settings: model.settings, main: true)
     }

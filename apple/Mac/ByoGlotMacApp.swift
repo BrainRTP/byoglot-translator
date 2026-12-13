@@ -138,6 +138,7 @@ final class ByoGlotMacApp: NSObject, NSApplicationDelegate {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 720), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
             window.title = AppStrings.text("main.title")
             window.contentMinSize = NSSize(width: 560, height: 600)
+            window.toolbarStyle = .unified
             window.isReleasedWhenClosed = false
             window.isRestorable = false
             window.disableSnapshotRestoration()
@@ -168,10 +169,10 @@ private struct MacScenes: Scene {
         }
         Settings {
             MacContent(model: app.model) { MacSettingsView(model: app.model, quick: app.quick) }
-                .frame(minWidth: 620, minHeight: 520)
+                .frame(minWidth: 760, minHeight: 520)
                 .background(SettingsWindowPrivacy())
         }
-        .defaultSize(width: 700, height: 620)
+        .defaultSize(width: 820, height: 620)
     }
 }
 

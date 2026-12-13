@@ -2,6 +2,9 @@ type ChromeTab = { id?: number; url?: string };
 
 // Only what code evaluated inside extension pages and the service worker uses.
 declare const chrome: {
+  action: {
+    openPopup(): Promise<void>;
+  };
   storage: {
     local: {
       get(key: string | string[] | null): Promise<Record<string, unknown>>;

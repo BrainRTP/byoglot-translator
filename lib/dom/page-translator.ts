@@ -395,6 +395,7 @@ export function createPageTranslator(deps: PageTranslatorDeps): PageTranslator {
 
   function abandon() {
     gen++;
+    preparing = 0;
     clearTimeout(timer);
     changes = newChanges();
     for (const jobId of jobs.keys()) {
@@ -415,14 +416,6 @@ export function createPageTranslator(deps: PageTranslatorDeps): PageTranslator {
     closePort();
   }
 
-  function restoreKeepingPage(block: Block) {
-    const keep = block.textNodes
-      .filter((t) => t.isConnected && !journal.isOwnValue(t))
-      .map((t) => [t, t.nodeValue] as const);
-    journal.restoreBlock(block);
-    for (const [node, value] of keep) if (node.nodeValue !== value) node.nodeValue = value;
-  }
-
   function release(container: Element): boolean {
     let had = false;
     for (const block of status.keys()) {
@@ -435,7 +428,7 @@ export function createPageTranslator(deps: PageTranslatorDeps): PageTranslator {
       for (const block of [...status.keys()]) {
         if (block.attr || block.element !== container) continue;
         had = true;
-        if (journal.hasBlock(block)) restoreKeepingPage(block);
+        journal.restoreBlock(block);
         status.delete(block);
       }
     });
@@ -555,7 +548,7 @@ export function createPageTranslator(deps: PageTranslatorDeps): PageTranslator {
     try {
       await enqueue(found, myGen);
     } finally {
-      preparing--;
+      if (myGen === gen) preparing--;
     }
     if (myGen === gen) settle();
   }
@@ -613,8 +606,10 @@ export function createPageTranslator(deps: PageTranslatorDeps): PageTranslator {
       failure = { kind: "offline" };
       phase = "error";
     } finally {
-      preparing--;
-      if (myGen === gen) settle();
+      if (myGen === gen) {
+        preparing--;
+        settle();
+      }
     }
   }
 

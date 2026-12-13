@@ -24,19 +24,25 @@ public struct ByoButton: View {
     }
     public var body: some View {
         #if os(macOS)
-        if settingsControls {
-            Button(role: kind == .danger ? .destructive : nil, action: action) {
-                HStack {
-                    if busy { ProgressView().controlSize(.small) }
-                    if let icon { Image(systemName: icon).accessibilityHidden(true) }
-                    Text(AppStrings.text(title))
-                }
-            }.foregroundStyle(kind == .danger ? ByoColor.error : ByoColor.text).disabled(busy)
-        } else { customButton }
+        if settingsControls { nativeButton.buttonStyle(.glass) }
+        else if kind == .primary { nativeButton.buttonStyle(.glassProminent) }
+        else { nativeButton.buttonStyle(.glass).foregroundStyle(kind == .danger ? ByoColor.error : ByoColor.text) }
         #else
         customButton
         #endif
     }
+    #if os(macOS)
+    private var nativeButton: some View {
+        Button(role: kind == .danger ? .destructive : nil, action: action) {
+            HStack {
+                if busy { ProgressView().controlSize(.small) }
+                if let icon { Image(systemName: icon).accessibilityHidden(true) }
+                Text(AppStrings.text(title))
+            }
+        }.disabled(busy)
+    }
+    #endif
+    #if !os(macOS)
     private var customButton: some View {
         Button(action: action) {
             HStack(spacing: 8) {
@@ -45,11 +51,7 @@ public struct ByoButton: View {
                 Text(AppStrings.text(title)).multilineTextAlignment(.center)
             }
             .modifier(ByoTypography(16, weight: .semibold))
-            #if os(macOS)
-            .frame(maxWidth: kind == .primary ? .infinity : nil, minHeight: 48)
-            #else
             .frame(minWidth: 0, maxWidth: kind == .text ? nil : .infinity, minHeight: 48, alignment: kind == .text ? .leading : .center)
-            #endif
             .padding(.horizontal, kind == .text ? 8 : 18)
             .contentShape(Rectangle())
         }
@@ -63,11 +65,7 @@ public struct ByoButton: View {
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .foregroundStyle(!enabled ? ByoColor.muted : kind == .primary ? ByoColor.accentForeground : kind == .danger ? ByoColor.error : kind == .text ? ByoColor.accent : ByoColor.text)
-                #if os(macOS)
-                .background(kind == .text ? .clear : !enabled ? ByoColor.surface : kind == .primary ? ByoColor.accent : ByoColor.background)
-                #else
                 .background(kind == .text ? .clear : !enabled || kind == .ordinary ? ByoColor.surface : kind == .primary ? ByoColor.accent : ByoColor.background)
-                #endif
                 .clipShape(RoundedRectangle(cornerRadius: 6))
                 .overlay { RoundedRectangle(cornerRadius: 6).stroke(kind == .text ? .clear : !enabled ? ByoColor.border : kind == .primary ? ByoColor.accent : ByoColor.strongBorder) }
                 .opacity(configuration.isPressed ? 0.75 : 1)
@@ -77,6 +75,7 @@ public struct ByoButton: View {
                 .modifier(ByoFocusRing())
         }
     }
+    #endif
 }
 
 public struct ByoIconButton: View {
@@ -94,8 +93,8 @@ public struct ByoIconButton: View {
     public var body: some View {
         #if os(macOS)
         Button(action: action) { ByoIconLabel(image: image) }
-            .buttonStyle(.plain).foregroundStyle(ByoColor.text)
-            .accessibilityLabel(AppStrings.text(title)).help(AppStrings.text(title)).modifier(ByoFocusRing())
+            .buttonStyle(.glass).foregroundStyle(ByoColor.text)
+            .accessibilityLabel(AppStrings.text(title)).help(AppStrings.text(title))
         #else
         Button(action: action) { image.font(.system(size: 20)).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
             .buttonStyle(.plain).foregroundStyle(ByoColor.text)
@@ -107,13 +106,10 @@ public struct ByoIconButton: View {
 #if os(macOS)
 struct ByoIconLabel: View {
     let image: Image
-    @State private var hovered = false
     init(image: Image) { self.image = image }
     var body: some View {
-        image.accessibilityHidden(true).font(.system(size: 20)).frame(width: 44, height: 44)
-            .contentShape(RoundedRectangle(cornerRadius: ByoRadius.control))
-            .background(hovered ? ByoColor.accentTint : .clear, in: RoundedRectangle(cornerRadius: ByoRadius.control))
-            .onHover { hovered = $0 }
+        image.renderingMode(.template).resizable().scaledToFit().frame(width: 16, height: 16)
+            .foregroundStyle(ByoColor.text).accessibilityHidden(true)
     }
 }
 #endif
@@ -270,17 +266,17 @@ public struct ByoBottomSheet<Content: View>: View {
     }
     public var body: some View {
         #if os(macOS)
-        VStack(spacing: 0) {
-            HStack {
-                Text(AppStrings.text(title)).font(.headline)
-                Spacer()
-                Button(action: close) { Image(systemName: "xmark") }
-                    .accessibilityLabel(AppStrings.text("common.close"))
-                    .keyboardShortcut(canClose ? .cancelAction : nil)
-                    .disabled(!canClose)
-            }.padding(20)
+        NavigationStack {
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .navigationTitle(AppStrings.text(title))
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(AppStrings.text("common.close"), action: close)
+                            .keyboardShortcut(canClose ? .cancelAction : nil).disabled(!canClose)
+                    }
+                }
         }.frame(minWidth: 480, idealWidth: 560, minHeight: 320, idealHeight: 480)
+            .environment(\.byoSettingsControls, true)
         #else
         VStack(spacing: 0) {
             VStack(spacing: 0) {

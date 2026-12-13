@@ -244,6 +244,18 @@ body {
     gap: 6px;
   }
 
+  select.sel optgroup,
+  select.fld optgroup {
+    font-size: 12px;
+    color: var(--mu);
+  }
+
+  select.sel optgroup option,
+  select.fld optgroup option {
+    font-size: 13px;
+    color: var(--tx);
+  }
+
   select.sel option:hover,
   select.sel option:focus-visible,
   select.fld option:hover,
@@ -260,17 +272,5 @@ body {
   select.sel option::checkmark,
   select.fld option::checkmark {
     color: var(--ac);
-  }
-
-  select.sel optgroup,
-  select.fld optgroup {
-    font-size: 12px;
-    color: var(--mu);
-  }
-
-  select.sel optgroup option,
-  select.fld optgroup option {
-    font-size: 13px;
-    color: var(--tx);
   }
 }

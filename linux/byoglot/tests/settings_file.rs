@@ -35,6 +35,20 @@ async fn creates_initial_settings() {
     );
 }
 #[tokio::test]
+async fn old_settings_cannot_grant_consent_for_a_removed_connection() {
+    let temp = Temp::new();
+    let mut settings = AppSettings::initial(None);
+    settings
+        .consented_origins
+        .push("https://old.example".into());
+    fs::write(
+        temp.0.join("settings.json"),
+        serde_json::to_vec(&settings).unwrap(),
+    )
+    .unwrap();
+    assert!(temp.repo().read().await.consented_origins.is_empty());
+}
+#[tokio::test]
 async fn update_persists_across_instances() {
     let temp = Temp::new();
     temp.repo()

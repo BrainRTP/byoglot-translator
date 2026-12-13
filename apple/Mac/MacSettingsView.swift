@@ -10,20 +10,25 @@ struct MacSettingsView: View {
     let quick: QuickTranslateCoordinator
     @AppStorage("mac.settingsTab") private var tab: MacSettingsTab = .general
     var body: some View {
-        TabView(selection: $tab) {
-            Tab(AppStrings.text("mac.general"), image: "fa-sliders", value: .general) {
-                NavigationStack { MacGeneralSettings(model: model, quick: quick) }
-            }
-            Tab(AppStrings.text("mac.connections"), image: "fa-server", value: .connections) {
-                NavigationStack { ScreenProviders(model: model) }
-            }
-            Tab(AppStrings.text("settings.templates"), image: "fa-regular-pen-to-square", value: .templates) {
-                NavigationStack { ScreenTemplateSettings(model: model) }
-            }
-            Tab(AppStrings.text("settings.about"), image: "fa-circle-info", value: .about) {
-                NavigationStack { ScreenAbout(model: model) }
-            }
-        }.environment(\.byoSettingsControls, true)
+        NavigationSplitView {
+            List(selection: $tab) {
+                Label(AppStrings.text("mac.general"), image: "fa-sliders").tag(MacSettingsTab.general)
+                Label(AppStrings.text("mac.connections"), image: "fa-server").tag(MacSettingsTab.connections)
+                Label(AppStrings.text("settings.templates"), image: "fa-regular-pen-to-square").tag(MacSettingsTab.templates)
+                Label(AppStrings.text("settings.about"), image: "fa-circle-info").tag(MacSettingsTab.about)
+            }.listStyle(.sidebar)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 320)
+        } detail: {
+            // Unlabelled tabs retain drafts and navigation without another tab bar.
+            TabView(selection: $tab) {
+                NavigationStack { MacGeneralSettings(model: model, quick: quick) }.tag(MacSettingsTab.general)
+                NavigationStack { ScreenProviders(model: model) }.tag(MacSettingsTab.connections)
+                NavigationStack { ScreenTemplateSettings(model: model) }.tag(MacSettingsTab.templates)
+                NavigationStack { ScreenAbout(model: model) }.tag(MacSettingsTab.about)
+            }.tabViewStyle(.automatic)
+        }.navigationSplitViewStyle(.balanced).environment(\.byoSettingsControls, true)
+            .buttonStyle(.glass).scrollContentBackground(.hidden)
+            .containerBackground(.regularMaterial, for: .window)
     }
 }
 
@@ -58,6 +63,7 @@ private struct MacGeneralSettings: View {
                 }
             }
             Section {
+                NavigationLink(AppStrings.text("settings.models")) { ScreenModelSettings(model: model).modifier(MacSettingsNavigation()) }
                 NavigationLink(AppStrings.text("settings.language")) { ScreenLanguageSettings(model: model).modifier(MacSettingsNavigation()) }
             }
         }

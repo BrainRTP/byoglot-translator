@@ -137,13 +137,17 @@ fn initial_models_prefer_favorite_and_fall_back_to_default() {
 }
 
 #[test]
-fn merge_skips_invalid_and_insecure_remote_connections() {
+fn merge_skips_invalid_urls_but_keeps_blocked_connections_and_their_models() {
     let mut file = ExportFile::decode(&sample().to_string()).unwrap();
     let base = file.connections[0].clone();
+    file.templates[1].settings.page_model = Some(model());
     file.connections.clear();
     for (id, base_url) in [
         ("invalid", "broken url"),
-        ("insecure", "http://evil.example/v1"),
+        ("credentials", "http://user:secret@example.com/v1"),
+        ("port", "http://example.com:65536/v1"),
+        ("scheme", "file:///tmp"),
+        ("c1", "http://evil.example/v1"),
         ("secure", "https://evil.example/v1"),
         ("lan", "http://192.168.1.1/v1"),
         ("ula", "http://[fd00::1]/v1"),
@@ -162,8 +166,14 @@ fn merge_skips_invalid_and_insecure_remote_connections() {
             .iter()
             .map(|c| c.id.as_str())
             .collect::<Vec<_>>(),
-        ["secure", "lan", "ula", "link"]
+        ["c1", "secure", "lan", "ula", "link"]
     );
+    assert_eq!(merged.connections[0].base_url, "http://evil.example/v1");
+    assert!(merged.consented_origins.is_empty());
+    assert!(merged.active_connection_id.is_none());
+    let template = &merged.templates[1].settings;
+    assert_eq!(template.page_model, Some(model()));
+    assert_eq!(template.selection_model, Some(model()));
 }
 #[test]
 fn override_exports_have_stable_key_order() {

@@ -14,7 +14,7 @@ struct ShortcutRecorder: NSViewRepresentable {
 
     func makeNSView(context: Context) -> ShortcutButton {
         let button = ShortcutButton()
-        button.bezelStyle = .rounded
+        button.bezelStyle = .glass
         button.controlSize = .regular
         button.font = .systemFont(ofSize: NSFont.systemFontSize)
         button.target = button

@@ -162,18 +162,25 @@ struct EffortSegment: View {
         let value = ref?.variant ?? "none"
         return model.modelInfo(ref) == nil || levels.contains(value) ? value : "none"
     }
+    #if os(macOS)
+    private var help: String {
+        if ref == nil { return AppStrings.text("model.chooseForEffort") }
+        if model.modelInfo(ref) == nil { return AppStrings.text("model.capabilitiesUnknown") }
+        return AppStrings.text(levels.count == 1 ? "model.noThinking" : "model.thinkingNote")
+    }
+    #endif
     var body: some View {
         #if os(macOS)
-        Picker(AppStrings.text("model.effort"), selection: Binding(get: { selected }, set: { value in
-            guard var ref else { return }
-            ref.variant = value
-            choose(ref)
-        })) {
-            ForEach(levels, id: \.self) { Text(AppStrings.effort($0)).tag($0) }
-        }.disabled(ref == nil)
-        if model.modelInfo(ref) == nil { Note(text: AppStrings.text(ref == nil ? "model.chooseForEffort" : "model.capabilitiesUnknown")) }
-        else if levels.count == 1 { Note(text: AppStrings.text("model.noThinking")) }
-        else if selected != "none" { Note(text: AppStrings.text("model.thinkingNote")) }
+        Menu {
+            Picker(AppStrings.text("model.effort"), selection: Binding(get: { selected }, set: { value in
+                guard var ref else { return }
+                ref.variant = value
+                choose(ref)
+            })) {
+                ForEach(levels, id: \.self) { Text(AppStrings.effort($0)).tag($0) }
+            }.pickerStyle(.inline)
+        } label: { Text(AppStrings.text("model.effort") + ": " + AppStrings.effort(selected)) }
+            .disabled(model.modelInfo(ref) == nil || levels.count == 1).help(help)
         #else
         VStack(alignment: .leading, spacing: 8) {
             SectionLabel("model.effort")
@@ -216,15 +223,13 @@ public struct MacSettingsNavigation: ViewModifier {
     let cancelAction: Bool
     public init(busy: Bool = false, cancelAction: Bool = true, back: (() -> Void)? = nil) { self.busy = busy; self.cancelAction = cancelAction; self.back = back }
     public func body(content: Content) -> some View {
-        VStack(spacing: 0) {
-            HStack {
+        content.toolbar {
+            ToolbarItem(placement: .navigation) {
                 Button { if let back { back() } else { dismiss() } } label: {
                     Label(AppStrings.text("mac.back"), systemImage: "chevron.left")
                 }.keyboardShortcut(cancelAction ? .cancelAction : nil).disabled(busy)
-                Spacer()
-            }.padding(.horizontal, 20).padding(.top, ByoSpace.inset)
-            content
-        }.background(.background).navigationBarBackButtonHidden()
+            }
+        }.navigationBarBackButtonHidden()
     }
 }
 

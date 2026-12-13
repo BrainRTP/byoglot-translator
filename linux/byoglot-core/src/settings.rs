@@ -1,9 +1,9 @@
 use crate::{
     Connection, ModelInfo, ModelRef, PortableGlobals, ProfileOverride, SiteRule, Template,
-    contracts, primary_lang,
+    contracts, origin_of, primary_lang,
 };
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 pub const QUICK_INPUT_LIMIT: usize = 5000;
 pub fn editor_input_limit() -> usize {
@@ -49,6 +49,35 @@ impl AppSettings {
             active_connection_id: None,
             consented_origins: Vec::new(),
         }
+    }
+
+    pub fn retain_connection_consents(&mut self) {
+        let origins: HashSet<_> = self
+            .connections
+            .iter()
+            .filter_map(|c| origin_of(&c.base_url))
+            .collect();
+        self.consented_origins
+            .retain(|origin| origins.contains(origin));
+    }
+
+    pub fn with_connection(mut self, saved: Connection, consent: bool) -> Self {
+        if self.active_connection_id.is_none() {
+            self.active_connection_id = Some(saved.id.clone());
+        }
+        if consent
+            && let Some(origin) = origin_of(&saved.base_url)
+            && !self.consented_origins.contains(&origin)
+        {
+            self.consented_origins.push(origin);
+        }
+        if let Some(existing) = self.connections.iter_mut().find(|c| c.id == saved.id) {
+            *existing = saved;
+        } else {
+            self.connections.push(saved);
+        }
+        self.retain_connection_consents();
+        self
     }
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

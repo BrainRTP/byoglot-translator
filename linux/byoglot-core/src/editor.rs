@@ -128,21 +128,9 @@ impl<S: SettingsRepository, K: SecretStore, T: HttpTransport + Send> ConnectionE
                 pick_initial_models(&models, default.as_ref(), &connection.id);
         }
         let saved = connection.clone();
-        let consent_origin = origin.clone();
         self.settings
-            .update(Box::new(move |mut settings| {
-                if let Some(existing) = settings.connections.iter_mut().find(|c| c.id == saved.id) {
-                    *existing = saved.clone();
-                } else {
-                    settings.connections.push(saved.clone());
-                }
-                if settings.active_connection_id.is_none() {
-                    settings.active_connection_id = Some(saved.id);
-                }
-                if consent && !settings.consented_origins.contains(&consent_origin) {
-                    settings.consented_origins.push(consent_origin);
-                }
-                settings
+            .update(Box::new(move |settings| {
+                settings.with_connection(saved, consent)
             }))
             .await;
         if let Some(secret) = secret {
@@ -163,6 +151,7 @@ impl<S: SettingsRepository, K: SecretStore, T: HttpTransport + Send> ConnectionE
         self.settings
             .update(Box::new(move |mut settings| {
                 settings.connections.retain(|c| c.id != id);
+                settings.retain_connection_consents();
                 if settings.active_connection_id.as_ref() == Some(&id) {
                     settings.active_connection_id =
                         settings.connections.first().map(|c| c.id.clone());

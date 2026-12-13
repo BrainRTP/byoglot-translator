@@ -161,7 +161,7 @@ pub fn merge_export(file: ExportFile, mut into: AppSettings) -> AppSettings {
         }
     }
     for connection in file.connections {
-        if crate::effort::permitted_endpoint(&connection.base_url).is_some()
+        if crate::effort::endpoint(&connection.base_url).is_some()
             && !into.connections.iter().any(|c| c.id == connection.id)
         {
             into.connections.push(Connection {

@@ -248,21 +248,9 @@ impl Services {
                 .await
                 .map_err(|_| failed())?;
         }
-        let saved = connection.clone();
-        let result = self.settings.try_update(move |mut settings| {
-            if let Some(existing) = settings.connections.iter_mut().find(|c| c.id == saved.id) {
-                *existing = saved.clone();
-            } else {
-                settings.connections.push(saved.clone());
-            }
-            if settings.active_connection_id.is_none() {
-                settings.active_connection_id = Some(saved.id);
-            }
-            if consent && !settings.consented_origins.contains(&origin) {
-                settings.consented_origins.push(origin);
-            }
-            settings
-        });
+        let result = self
+            .settings
+            .try_update(|settings| settings.with_connection(connection.clone(), consent));
         if result.is_err() {
             if let (Some(origin), Some(key)) = (old_origin, old_key) {
                 self.secrets
@@ -475,6 +463,23 @@ mod tests {
         tokio::task::yield_now().await;
         assert!(!path.exists());
         assert_eq!(service.settings.read().await.globals.source_lang, "auto");
+    }
+
+    #[tokio::test]
+    async fn moving_a_connection_replaces_its_consent_on_disk() {
+        let path =
+            std::env::temp_dir().join(format!("byoglot-consent-{}.json", std::process::id()));
+        let service = services(path.clone());
+        let (first, first_server) = provider();
+        let (second, server) = provider();
+        service.save_connection(draft(first), true).await.unwrap();
+        first_server.join().unwrap();
+        let origin = origin_of(&second).unwrap();
+        service.save_connection(draft(second), true).await.unwrap();
+        server.join().unwrap();
+        let saved: AppSettings = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(saved.consented_origins, [origin]);
+        std::fs::remove_file(path).unwrap();
     }
 
     #[tokio::test]

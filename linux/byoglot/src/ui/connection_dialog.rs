@@ -156,6 +156,7 @@ pub fn present(
             api_key: key.text().into(),
         };
         let consent = consent.is_active();
+        let consented = consented.clone();
         let key = key.clone();
         let service = services.clone();
         let id = current_id.clone();
@@ -177,6 +178,7 @@ pub fn present(
             let _hold = hold;
             match service.save_connection(draft, consent).await {
                 Ok(connection) => {
+                    *consented.borrow_mut() = service.settings.read().await.consented_origins;
                     key.set_text("");
                     *id.borrow_mut() = Some(connection.id.clone());
                     changed();
